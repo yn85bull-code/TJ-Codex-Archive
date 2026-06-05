@@ -1,0 +1,125 @@
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --panel: #fff;
+    --text: #151515;
+    --muted: #71717a;
+    --line: #e4e4e7;
+    --red: #c1121f;
+    --black: #111827;
+    --blue: #1d4ed8;
+    --green: #15803d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+  .side { position: sticky; top: 0; height: 100vh; background: #111; color: #fff; padding: 18px 14px; }
+  .logo { font-size: 22px; font-weight: 900; letter-spacing: .02em; margin-bottom: 4px; }
+  .sub { color: #a1a1aa; font-size: 12px; margin-bottom: 18px; }
+  .nav a { display: block; color: #e5e7eb; padding: 11px 12px; border-radius: 6px; text-decoration: none; font-weight: 700; margin-bottom: 4px; }
+  .nav a.active, .nav a:hover { background: var(--red); color: #fff; }
+  .userbox { position: absolute; left: 14px; right: 14px; bottom: 16px; padding: 12px; background: #1f2937; border-radius: 8px; font-size: 12px; color: #d1d5db; }
+  .main { min-width: 0; }
+  .topbar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; background: #fff; border-bottom: 1px solid var(--line); }
+  .title { font-size: 20px; font-weight: 900; }
+  .content { padding: 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .section { margin-top: 16px; }
+  .grid { display: grid; gap: 12px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-height: 88px; }
+  .kpi .label { color: var(--muted); font-size: 12px; font-weight: 700; }
+  .kpi .value { margin-top: 8px; font-size: 25px; font-weight: 950; overflow-wrap: anywhere; }
+  .value.red { color: var(--red); } .value.blue { color: var(--blue); } .value.green { color: var(--green); }
+  .toolbar { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 14px; }
+  label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 5px; }
+  select, button { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: #fff; font: inherit; }
+  button { background: var(--black); color: #fff; border-color: var(--black); font-weight: 800; cursor: pointer; }
+  .split { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; }
+  .bar-row { display: grid; grid-template-columns: 150px 1fr 90px; gap: 10px; align-items: center; margin: 9px 0; font-size: 13px; }
+  .bar-track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+  .bar { height: 100%; background: var(--red); border-radius: 999px; }
+  .bar.blue { background: var(--blue); } .bar.green { background: var(--green); }
+  .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+  th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; font-size: 13px; }
+  th { color: var(--muted); background: #fafafa; font-size: 12px; position: sticky; top: 0; }
+  .alert-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .severity-critical { color: #fff; background: #b91c1c; }
+  .severity-today { color: #fff; background: #1d4ed8; }
+  .severity-warning { color: #fff; background: #b45309; }
+  .severity-notice { color: #111; background: #fef3c7; }
+  .pill { display: inline-block; border-radius: 999px; padding: 4px 8px; font-weight: 800; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .loading { color: var(--muted); padding: 18px; }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; }
+    .side { position: static; height: auto; }
+    .userbox { position: static; margin-top: 12px; }
+    .kpi-grid, .alert-summary, .split { grid-template-columns: 1fr; }
+    .content { padding: 12px; }
+  }
+</style>
+<aside class="side">
+  <div class="logo">Tauros OS</div>
+  <div class="sub">Dashboard</div>
+  <nav class="nav" id="taurosNav"></nav>
+  <div class="userbox" id="taurosUser">読み込み中...</div>
+</aside>
+<script>
+  const TAUROS_PAGE = '<?= data.page ?>';
+  const TAUROS_MENU_LABELS = {
+    top: '経営TOP',
+    alerts: 'アラート',
+    dept: '営業部別',
+    store: '店舗別',
+    personal: '個人別',
+    target: '目標管理',
+    profit: '収益管理',
+    expense: '経費管理',
+    settings: '設定'
+  };
+  function taurosRun(name, args) {
+    return new Promise((resolve, reject) => {
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name].apply(google.script.run, args || []);
+    });
+  }
+  function taurosEsc(value) {
+    return String(value || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[s]));
+  }
+  function taurosRenderCards(rootId, cards) {
+    document.getElementById(rootId).innerHTML = (cards || []).map((card, i) => `
+      <div class="kpi"><div class="label">${taurosEsc(card.label)}</div><div class="value ${i % 3 === 0 ? 'red' : i % 3 === 1 ? 'blue' : ''}">${taurosEsc(card.value)}</div></div>
+    `).join('');
+  }
+  function taurosRenderBars(rootId, comparisons) {
+    document.getElementById(rootId).innerHTML = (comparisons || []).map(group => `
+      <div class="panel section">
+        <h3>${taurosEsc(group.label)}</h3>
+        ${(group.items || []).map(item => `
+          <div class="bar-row"><div>${taurosEsc(item.name)}</div><div class="bar-track"><div class="bar" style="width:${Math.min(100, item.rate || 0)}%"></div></div><div>${taurosEsc(item.value)}</div></div>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+  function taurosRenderProgress(rootId, rows) {
+    document.getElementById(rootId).innerHTML = (rows || []).map(item => `
+      <div class="bar-row"><div>${taurosEsc(item.label)}</div><div class="bar-track"><div class="bar blue" style="width:${Math.min(100, item.rate || 0)}%"></div></div><div>${item.rate || 0}%</div></div>
+    `).join('');
+  }
+  function taurosRenderTable(rootId, rows) {
+    const root = document.getElementById(rootId);
+    if (!rows || !rows.length) { root.innerHTML = '<div class="loading">データがありません。</div>'; return; }
+    const headers = Object.keys(rows[0]).slice(0, 18);
+    root.innerHTML = `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${taurosEsc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row => `<tr>${headers.map(h => `<td>${taurosEsc(row[h])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  async function taurosInitShell() {
+    const boot = await taurosRun('getTaurosBootstrap', [TAUROS_PAGE]);
+    document.getElementById('taurosUser').innerHTML = `${taurosEsc(boot.user.name)}<br>${taurosEsc(boot.user.role)} / ${taurosEsc(boot.user.department || boot.user.store || '-')}`;
+    const baseUrl = boot.webAppUrl || location.href.split('?')[0];
+    document.getElementById('taurosNav').innerHTML = boot.menu
+      .map(item => `<a class="${item.page === TAUROS_PAGE ? 'active' : ''}" target="_top" href="${baseUrl}?page=${item.page}">${TAUROS_MENU_LABELS[item.page] || item.label}</a>`)
+      .join('');
+  }
+  taurosInitShell().catch(err => console.error(err));
+</script>

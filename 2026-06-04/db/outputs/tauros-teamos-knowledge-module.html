@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tauros TeamOS - Knowledge AI Module</title>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --tosk-bg: #f6f7f9;
+      --tosk-side: #061019;
+      --tosk-side-soft: #101a25;
+      --tosk-card: #ffffff;
+      --tosk-line: #e9ecf1;
+      --tosk-text: #161922;
+      --tosk-muted: #77808d;
+      --tosk-red: #e60025;
+      --tosk-red-2: #ff2750;
+      --tosk-blue: #4e6df5;
+      --tosk-orange: #f87516;
+      --tosk-green: #13b981;
+      --tosk-purple: #7367f0;
+      --tosk-radius: 8px;
+      --tosk-shadow: 0 8px 22px rgba(23, 31, 44, 0.07);
+      color-scheme: light;
+      font-family: "Inter", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--tosk-text);
+      background: var(--tosk-bg);
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .tosk-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      background: var(--tosk-bg);
+    }
+
+    .tosk-sidebar {
+      min-width: 0;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--tosk-side);
+      color: #fff;
+    }
+
+    .tosk-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 0 12px;
+    }
+
+    .tosk-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--tosk-radius);
+      background: linear-gradient(135deg, var(--tosk-red), var(--tosk-red-2));
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 12px 26px rgba(230, 0, 37, 0.28);
+    }
+
+    .tosk-brand strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .tosk-brand span {
+      display: block;
+      margin-top: 3px;
+      color: #8e9aaa;
+      font-size: 11px;
+    }
+
+    .tosk-nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .tosk-nav button {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 0;
+      border-radius: var(--tosk-radius);
+      padding: 0 12px;
+      background: transparent;
+      color: #a8b0bc;
+      text-align: left;
+      font-weight: 750;
+      position: relative;
+    }
+
+    .tosk-nav button:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .tosk-nav button.is-active {
+      color: #fff;
+      background: linear-gradient(90deg, var(--tosk-red), var(--tosk-red-2));
+      box-shadow: 0 10px 28px rgba(230, 0, 37, 0.28);
+    }
+
+    .tosk-badge {
+      min-width: 20px;
+      height: 20px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      padding: 0 6px;
+      background: var(--tosk-red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .tosk-nav .tosk-badge {
+      margin-left: auto;
+    }
+
+    .tosk-org {
+      margin-top: auto;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--tosk-radius);
+      background: var(--tosk-side-soft);
+    }
+
+    .tosk-org-avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #243246;
+      font-weight: 900;
+    }
+
+    .tosk-org strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .tosk-org span {
+      display: block;
+      margin-top: 2px;
+      color: #8e9aaa;
+      font-size: 11px;
+    }
+
+    .tosk-main {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .tosk-topbar {
+      min-width: 0;
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 28px;
+      background: #fff;
+      border-bottom: 1px solid var(--tosk-line);
+    }
+
+    .tosk-page-title h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .tosk-page-title p {
+      margin: 5px 0 0;
+      color: var(--tosk-muted);
+      font-size: 13px;
+    }
+
+    .tosk-top-actions {
+      min-width: min(680px, 100%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .tosk-search {
+      flex: 1;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .tosk-search i {
+      position: absolute;
+      top: 50%;
+      left: 13px;
+      width: 18px;
+      height: 18px;
+      color: #9aa3af;
+      transform: translateY(-50%);
+    }
+
+    .tosk-search input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 0 12px 0 40px;
+      background: #fff;
+      color: var(--tosk-text);
+      outline: none;
+    }
+
+    .tosk-icon-btn,
+    .tosk-btn {
+      min-height: 42px;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      background: #fff;
+      color: var(--tosk-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tosk-icon-btn {
+      width: 42px;
+      padding: 0;
+      position: relative;
+    }
+
+    .tosk-btn {
+      padding: 0 16px;
+    }
+
+    .tosk-btn.is-red {
+      border-color: var(--tosk-red);
+      background: linear-gradient(135deg, var(--tosk-red), var(--tosk-red-2));
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(230, 0, 37, 0.22);
+    }
+
+    .tosk-user {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 0 10px;
+      background: #fff;
+    }
+
+    .tosk-user .tosk-user-icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: #516070;
+    }
+
+    .tosk-user strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .tosk-user span {
+      display: block;
+      color: var(--tosk-muted);
+      font-size: 10px;
+    }
+
+    .tosk-content {
+      min-width: 0;
+      padding: 22px 26px 28px;
+    }
+
+    .tosk-date-strip {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 14px 18px;
+      background: #fff;
+      box-shadow: var(--tosk-shadow);
+    }
+
+    .tosk-date-strip small {
+      display: block;
+      color: var(--tosk-muted);
+      font-weight: 800;
+      font-size: 11px;
+    }
+
+    .tosk-date-strip strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 18px;
+    }
+
+    .tosk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 0 10px;
+      background: #fff1f4;
+      color: var(--tosk-red);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tosk-section-note {
+      margin: 18px 0 10px;
+      color: #66707d;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tosk-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(148px, 1fr));
+      gap: 12px;
+    }
+
+    .tosk-card {
+      min-width: 0;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      background: var(--tosk-card);
+      box-shadow: var(--tosk-shadow);
+    }
+
+    .tosk-kpi {
+      min-height: 136px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      position: relative;
+    }
+
+    .tosk-kpi-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .tosk-kpi-icon {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #fff1f4;
+      color: var(--tosk-red);
+    }
+
+    .tosk-kpi-value {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 30px;
+      font-weight: 950;
+      color: var(--tosk-red);
+    }
+
+    .tosk-kpi-value span {
+      color: var(--tosk-text);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .tosk-kpi small {
+      color: var(--tosk-muted);
+      font-size: 11px;
+    }
+
+    .tosk-progress {
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #f0f2f6;
+    }
+
+    .tosk-progress i {
+      display: block;
+      width: var(--value, 50%);
+      height: 100%;
+      border-radius: 999px;
+      background: var(--color, var(--tosk-red));
+    }
+
+    .tosk-grid {
+      display: grid;
+      grid-template-columns: minmax(360px, 0.95fr) minmax(480px, 1.15fr) minmax(300px, 0.75fr);
+      gap: 14px;
+      margin-top: 16px;
+      align-items: start;
+    }
+
+    .tosk-panel {
+      padding: 18px;
+    }
+
+    .tosk-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tosk-panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .tosk-link {
+      border: 0;
+      background: transparent;
+      color: var(--tosk-muted);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .tosk-tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--tosk-line);
+      margin-bottom: 12px;
+    }
+
+    .tosk-tabs button {
+      min-height: 34px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 0;
+      background: transparent;
+      color: var(--tosk-muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .tosk-tabs button.is-active {
+      color: var(--tosk-red);
+      border-bottom-color: var(--tosk-red);
+    }
+
+    .tosk-task-list,
+    .tosk-notice-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .tosk-task-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      min-height: 48px;
+    }
+
+    .tosk-radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid #d5d9e0;
+    }
+
+    .tosk-task-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .tosk-task-row small {
+      display: block;
+      margin-top: 4px;
+      color: var(--tosk-muted);
+      font-size: 11px;
+    }
+
+    .tosk-date {
+      color: #c51c3b;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tosk-priority {
+      min-width: 52px;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #fff1f4;
+      color: var(--tosk-red);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .tosk-task-meter {
+      grid-column: 2 / 5;
+      height: 7px;
+      border-radius: 999px;
+      background: #f0f2f6;
+      overflow: hidden;
+    }
+
+    .tosk-task-meter i {
+      display: block;
+      width: var(--value, 50%);
+      height: 100%;
+      border-radius: 999px;
+      background: var(--tosk-red);
+    }
+
+    .tosk-kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(118px, 1fr));
+      gap: 10px;
+    }
+
+    .tosk-column {
+      min-width: 0;
+      border-radius: var(--tosk-radius);
+      padding: 10px;
+      background: var(--tone, #f8fafc);
+    }
+
+    .tosk-column-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .tosk-mini-card {
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 12px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(23, 31, 44, 0.05);
+      margin-bottom: 10px;
+    }
+
+    .tosk-mini-card strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .tosk-mini-card small {
+      display: block;
+      margin-top: 8px;
+      color: var(--tosk-muted);
+      font-size: 11px;
+    }
+
+    .tosk-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .tosk-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      border-radius: 999px;
+      padding: 0 8px;
+      background: #f2f4f8;
+      color: #66707d;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tosk-tag.is-red { background: #fff1f4; color: var(--tosk-red); }
+    .tosk-tag.is-blue { background: #eef2ff; color: var(--tosk-blue); }
+    .tosk-tag.is-green { background: #ecfdf5; color: var(--tosk-green); }
+
+    .tosk-column-more {
+      width: 100%;
+      min-height: 36px;
+      border: 0;
+      border-radius: var(--tosk-radius);
+      background: rgba(255,255,255,0.7);
+      color: var(--tosk-muted);
+      font-weight: 800;
+    }
+
+    .tosk-filter {
+      min-height: 34px;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 0 11px;
+      background: #fff;
+      color: #536070;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tosk-notice-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .tosk-notice-group h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .tosk-notice {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f0f2f6;
+    }
+
+    .tosk-notice:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .tosk-dot {
+      width: 8px;
+      height: 8px;
+      margin-top: 7px;
+      border-radius: 999px;
+      border: 2px solid #d13a59;
+    }
+
+    .tosk-notice strong {
+      display: block;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .tosk-notice small {
+      display: block;
+      margin-top: 4px;
+      color: var(--tosk-muted);
+      font-size: 11px;
+    }
+
+    .tosk-time {
+      color: var(--tosk-muted);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .tosk-chat {
+      display: none;
+      margin-top: 16px;
+      grid-template-columns: minmax(420px, 1fr) minmax(280px, 0.45fr);
+      gap: 14px;
+    }
+
+    .tosk-chat.is-active {
+      display: grid;
+    }
+
+    .tosk-messages {
+      min-height: 250px;
+      max-height: 340px;
+      overflow: auto;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding: 4px 0 12px;
+    }
+
+    .tosk-message {
+      max-width: 82%;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 12px;
+      background: #fff;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .tosk-message.is-user {
+      justify-self: end;
+      border-color: #ffd0d8;
+      background: #fff6f8;
+    }
+
+    .tosk-message.is-ai {
+      justify-self: start;
+    }
+
+    .tosk-source-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tosk-source {
+      display: inline-flex;
+      align-items: center;
+      min-height: 22px;
+      border-radius: 999px;
+      padding: 0 8px;
+      background: #fff1f4;
+      color: var(--tosk-red);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .tosk-composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      border-top: 1px solid var(--tosk-line);
+      padding-top: 12px;
+    }
+
+    .tosk-composer input,
+    .tosk-modal input,
+    .tosk-modal textarea,
+    .tosk-modal select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 0 12px;
+      background: #fff;
+      color: var(--tosk-text);
+      outline: none;
+    }
+
+    .tosk-modal textarea {
+      min-height: 90px;
+      padding-top: 10px;
+      resize: vertical;
+    }
+
+    .tosk-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(8, 15, 25, 0.42);
+    }
+
+    .tosk-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .tosk-modal {
+      width: min(620px, 100%);
+      max-height: min(720px, calc(100vh - 36px));
+      overflow: auto;
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      background: #fff;
+      box-shadow: 0 24px 80px rgba(8, 15, 25, 0.24);
+    }
+
+    .tosk-modal-head {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--tosk-line);
+    }
+
+    .tosk-modal-head strong {
+      font-size: 16px;
+    }
+
+    .tosk-modal-body {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .tosk-field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .tosk-field label {
+      color: var(--tosk-muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tosk-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+
+    .tosk-toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 60;
+      display: none;
+      max-width: min(380px, calc(100vw - 40px));
+      border: 1px solid var(--tosk-line);
+      border-radius: var(--tosk-radius);
+      padding: 13px 14px;
+      background: #fff;
+      box-shadow: var(--tosk-shadow);
+      font-weight: 850;
+    }
+
+    .tosk-toast.is-open {
+      display: block;
+    }
+
+    .tosk-empty {
+      border: 1px dashed #d9dde4;
+      border-radius: var(--tosk-radius);
+      padding: 16px;
+      color: var(--tosk-muted);
+      background: #fafbfc;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    [data-tosk-view="dashboard"].is-hidden,
+    [data-tosk-view="chat"].is-hidden,
+    [data-tosk-view="documents"].is-hidden {
+      display: none;
+    }
+
+    .tosk-simple-view {
+      display: grid;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 1280px) {
+      .tosk-kpi-grid { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+      .tosk-grid { grid-template-columns: 1fr; }
+      .tosk-chat { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .tosk-shell { grid-template-columns: 1fr; }
+      .tosk-sidebar { position: static; }
+      .tosk-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tosk-topbar { align-items: flex-start; flex-direction: column; padding: 18px; }
+      .tosk-top-actions { min-width: 0; width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+      .tosk-search { flex-basis: 100%; }
+      .tosk-content { padding: 16px; }
+      .tosk-kpi-grid { grid-template-columns: 1fr; }
+      .tosk-kanban { grid-template-columns: 1fr; }
+      .tosk-date-strip { align-items: flex-start; flex-direction: column; }
+      .tosk-user { display: none; }
+    }
+
+    @media (max-width: 560px) {
+      .tosk-nav { grid-template-columns: 1fr; }
+      .tosk-task-row { grid-template-columns: auto 1fr auto; }
+      .tosk-priority { grid-column: 2; justify-self: start; }
+      .tosk-task-meter { grid-column: 2 / 4; }
+      .tosk-composer { grid-template-columns: 1fr; }
+      .tosk-message { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="tauros-knowledge-root"></div>
+
+  <script>
+    (function () {
+      const data = {
+        view: "dashboard",
+        activeTaskTab: "today",
+        filterHigh: false,
+        chat: [
+          { role: "user", text: "経費精算の締め日はいつ？" },
+          { role: "ai", text: "経費精算の締め日は毎月25日です。領収書を添付し、所属長の承認後に経理へ回付されます。", sources: ["経費精算マニュアル p.4", "申請フォーム一覧"] }
+        ],
+        tasks: [
+          { id: 1, title: "スマホ紛失対応マニュアル作成", project: "総務 / 情シス", due: "06/06", priority: "Must", progress: 70, tab: "today" },
+          { id: 2, title: "勤怠FAQの更新", project: "人事", due: "06/07", priority: "Should", progress: 35, tab: "today" },
+          { id: 3, title: "経費精算ルールの確認", project: "経理", due: "06/03", priority: "Must", progress: 82, tab: "overdue" },
+          { id: 4, title: "入社初日チェックリスト", project: "情シス", due: "06/10", priority: "Could", progress: 46, tab: "week" }
+        ],
+        docs: [
+          { id: 1, title: "経費精算マニュアル", status: "公開済み", owner: "経理", type: "PDF" },
+          { id: 2, title: "勤怠・有給申請ルール", status: "承認待ち", owner: "人事", type: "Word" },
+          { id: 3, title: "社用スマホ紛失対応", status: "作成中", owner: "総務 / 情シス", type: "Draft" }
+        ],
+        cards: {
+          todo: [
+            { title: "営業マニュアル改訂", owner: "山田太郎", due: "06/08", tags: ["Should", "未着手"] },
+            { title: "名刺発注FAQ整備", owner: "佐藤花子", due: "06/09", tags: ["Could", "未着手"] }
+          ],
+          doing: [
+            { title: "スマホ紛失対応", owner: "田中美咲", due: "06/06", tags: ["Must", "作成中"] },
+            { title: "経費精算の例外条件", owner: "鈴木一郎", due: "06/11", tags: ["Should", "作成中"] }
+          ],
+          approval: [
+            { title: "有給申請FAQ", owner: "山田太郎", due: "06/07", tags: ["Should", "承認待ち"] },
+            { title: "システム導入契約", owner: "佐藤花子", due: "06/12", tags: ["Must", "承認待ち"] }
+          ],
+          done: [
+            { title: "経費精算マニュアル", owner: "経理部", due: "06/01", tags: ["公開済み"] },
+            { title: "入社手続きガイド", owner: "人事部", due: "05/29", tags: ["公開済み"] }
+          ]
+        },
+        notices: [
+          { group: "承認待ち", title: "勤怠・有給申請ルール", desc: "人事部からの承認依頼", time: "2026/06/04 09:20" },
+          { group: "承認待ち", title: "社用スマホ紛失対応", desc: "総務からのレビュー依頼", time: "2026/06/04 10:05" },
+          { group: "AI提案候補", title: "メールからFAQ候補", desc: "社員問い合わせから抽出", time: "2026/06/04 10:40" },
+          { group: "重要な通知", title: "不足ナレッジ急増", desc: "スマホ紛失関連の質問が増加", time: "2026/06/04 11:10" }
+        ]
+      };
+
+      function icon(name) {
+        return `<i data-lucide="${name}"></i>`;
+      }
+
+      function safeIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === "function") {
+          window.lucide.createIcons();
+        }
+      }
+
+      function todayText() {
+        return new Date().toLocaleDateString("ja-JP", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          weekday: "long"
+        });
+      }
+
+      function tagClass(tag) {
+        if (tag === "Must") return "is-red";
+        if (tag === "作成中" || tag === "承認待ち") return "is-blue";
+        if (tag === "公開済み") return "is-green";
+        return "";
+      }
+
+      function render(root, options = {}) {
+        root.innerHTML = `
+          <div class="tosk-shell" data-tauros-module="knowledge-ai" data-teamos-slot="${options.slot || "main"}">
+            <aside class="tosk-sidebar">
+              <div class="tosk-brand">
+                <div class="tosk-mark">T</div>
+                <div><strong>Tauros TeamOS</strong><span>Work OS / Knowledge AI</span></div>
+              </div>
+              <nav class="tosk-nav" aria-label="Tauros TeamOS menu">
+                ${navButton("dashboard", "layout-dashboard", "Dashboard")}
+                ${navButton("chat", "message-square", "AI Chat")}
+                ${navButton("documents", "database", "Knowledge DB")}
+                ${navButton("approvals", "shield-check", "Approvals", "5")}
+                ${navButton("teams", "users", "Teams")}
+                ${navButton("suggestions", "sparkles", "AI Suggestions", "8")}
+                ${navButton("reports", "pie-chart", "Reports")}
+                ${navButton("settings", "settings", "Settings")}
+              </nav>
+              <div class="tosk-org">
+                <div class="tosk-org-avatar">T</div>
+                <div><strong>Tauros株式会社</strong><span>管理者権限</span></div>
+                ${icon("chevron-right")}
+              </div>
+            </aside>
+
+            <main class="tosk-main">
+              <header class="tosk-topbar">
+                <div class="tosk-page-title">
+                  <h1 id="tosk-heading">Dashboard</h1>
+                  <p id="tosk-subtitle">社内ナレッジ、承認、AI提案をリアルタイムに確認します。</p>
+                </div>
+                <div class="tosk-top-actions">
+                  <label class="tosk-search">
+                    ${icon("search")}
+                    <input id="tosk-search-input" placeholder="検索（資料・質問・メンバー・設定など）" />
+                  </label>
+                  <button id="tosk-bell" class="tosk-icon-btn" type="button" data-action="bell" title="通知">${icon("bell")}<span class="tosk-badge">3</span></button>
+                  <button class="tosk-icon-btn" type="button" data-action="help" title="ヘルプ">${icon("circle-help")}</button>
+                  <div class="tosk-user"><div class="tosk-user-icon">${icon("bar-chart-3")}</div><div><strong>山田 太郎</strong><span>本部長 / Owner</span></div>${icon("chevron-down")}</div>
+                  <button class="tosk-btn is-red" type="button" data-action="create">${icon("plus")}新規作成</button>
+                </div>
+              </header>
+
+              <div class="tosk-content">
+                <section class="tosk-date-strip">
+                  <div><small>今日の日付</small><strong id="tosk-today">${todayText()}</strong></div>
+                  <span class="tosk-chip">HOME</span>
+                </section>
+
+                <div data-tosk-view="dashboard">
+                  <p class="tosk-section-note">KPIは質問ログ・承認・資料更新から自動集計</p>
+                  <section class="tosk-kpi-grid">
+                    ${kpi("今日の未回答", 6, "件", "回答待ち質問から集計", "calendar-days", "--tosk-red", 56)}
+                    ${kpi("不足ナレッジ", 7, "件", "資料不足から集計", "alert-circle", "--tosk-red", 72)}
+                    ${kpi("承認待ち資料", 7, "件", "承認フローから集計", "shield-check", "--tosk-purple", 60)}
+                    ${kpi("高優先度", 11, "件", "Mustタスクから集計", "flag", "--tosk-orange", 96)}
+                    ${kpi("未担当質問", 1, "件", "担当未設定の課題", "user-plus", "--tosk-green", 24)}
+                    ${kpi("AI提案候補", 5, "件", "受信・通知から集計", "bot", "--tosk-blue", 30)}
+                  </section>
+
+                  <section class="tosk-grid">
+                    <article class="tosk-card tosk-panel">
+                      <div class="tosk-panel-head"><h2>自分のナレッジ対応</h2></div>
+                      <div class="tosk-tabs" role="tablist">
+                        <button class="is-active" type="button" data-task-tab="today">今日 (3)</button>
+                        <button type="button" data-task-tab="week">今週 (5)</button>
+                        <button type="button" data-task-tab="overdue">期限超過 (3)</button>
+                      </div>
+                      <div id="tosk-task-list" class="tosk-task-list"></div>
+                      <button class="tosk-link" type="button" data-action="all-tasks">すべての対応を見る →</button>
+                    </article>
+
+                    <article class="tosk-card tosk-panel">
+                      <div class="tosk-panel-head">
+                        <h2>ナレッジ進捗（カンバン）</h2>
+                        <button id="tosk-filter" class="tosk-filter" type="button" data-action="toggle-filter">${icon("filter")}フィルター</button>
+                      </div>
+                      <div id="tosk-kanban" class="tosk-kanban"></div>
+                      <button class="tosk-link" type="button" data-action="all-kanban">すべてのナレッジを見る →</button>
+                    </article>
+
+                    <article class="tosk-card tosk-panel">
+                      <div class="tosk-panel-head"><h2>重要な通知</h2><button class="tosk-link" type="button" data-action="all-notices">すべて見る</button></div>
+                      <div id="tosk-notices" class="tosk-notice-list"></div>
+                    </article>
+                  </section>
+                </div>
+
+                <div data-tosk-view="chat" class="is-hidden">
+                  <section class="tosk-chat is-active">
+                    <article class="tosk-card tosk-panel">
+                      <div class="tosk-panel-head"><h2>社内ナレッジAI Chat</h2><span class="tosk-chip">参照元つき回答</span></div>
+                      <div id="tosk-messages" class="tosk-messages"></div>
+                      <form id="tosk-chat-form" class="tosk-composer">
+                        <input id="tosk-chat-input" value="社用スマホを紛失した場合は？" placeholder="例：社用スマホを紛失した場合は？" />
+                        <button class="tosk-btn is-red" type="submit">${icon("send")}送信</button>
+                      </form>
+                    </article>
+                    <article class="tosk-card tosk-panel">
+                      <div class="tosk-panel-head"><h2>回答ルール</h2></div>
+                      <div class="tosk-notice-list">
+                        ${rule("根拠なし回答を禁止", "資料がない場合は不足ナレッジへ登録")}
+                        ${rule("参照元を表示", "ファイル名・ページ・章を回答に添付")}
+                        ${rule("TeamOS連携可能", "通知・承認・タスクと接続できる設計")}
+                      </div>
+                    </article>
+                  </section>
+                </div>
+
+                <div data-tosk-view="documents" class="is-hidden">
+                  <section class="tosk-simple-view">
+                    <article class="tosk-card tosk-panel">
+                      <div class="tosk-panel-head"><h2>Knowledge DB</h2><button class="tosk-btn is-red" type="button" data-action="upload">${icon("upload")}資料追加</button></div>
+                      <div id="tosk-doc-list" class="tosk-notice-list"></div>
+                    </article>
+                  </section>
+                </div>
+              </div>
+            </main>
+          </div>
+          <div id="tosk-modal-backdrop" class="tosk-modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+            <div class="tosk-modal">
+              <div class="tosk-modal-head"><strong id="tosk-modal-title">詳細</strong><button class="tosk-icon-btn" type="button" data-action="close-modal">${icon("x")}</button></div>
+              <div id="tosk-modal-body" class="tosk-modal-body"></div>
+              <div id="tosk-modal-actions" class="tosk-modal-actions"></div>
+            </div>
+          </div>
+          <div id="tosk-toast" class="tosk-toast" role="status" aria-live="polite"></div>
+        `;
+
+        bind(root);
+        paint(root);
+      }
+
+      function navButton(view, iconName, label, badge) {
+        return `<button class="${view === data.view ? "is-active" : ""}" type="button" data-view="${view}">${icon(iconName)}${label}${badge ? `<span class="tosk-badge">${badge}</span>` : ""}</button>`;
+      }
+
+      function kpi(title, value, unit, desc, iconName, color, progress) {
+        return `
+          <article class="tosk-card tosk-kpi" data-kpi="${title}">
+            <div class="tosk-kpi-title"><span>${title}</span><span class="tosk-kpi-icon">${icon(iconName)}</span></div>
+            <div class="tosk-kpi-value" style="color: var(${color})">${value}<span>${unit}</span></div>
+            <small>${desc}</small>
+            <div class="tosk-progress"><i style="--value:${progress}%; --color:var(${color})"></i></div>
+          </article>
+        `;
+      }
+
+      function rule(title, desc) {
+        return `<div class="tosk-notice"><span class="tosk-dot"></span><div><strong>${title}</strong><small>${desc}</small></div><span class="tosk-time">ON</span></div>`;
+      }
+
+      function paint(root) {
+        root.querySelectorAll("[data-tosk-view]").forEach((view) => {
+          view.classList.toggle("is-hidden", view.dataset.toskView !== data.view);
+        });
+        root.querySelectorAll(".tosk-nav button").forEach((button) => {
+          button.classList.toggle("is-active", button.dataset.view === data.view);
+        });
+        const headings = {
+          dashboard: ["Dashboard", "社内ナレッジ、承認、AI提案をリアルタイムに確認します。"],
+          chat: ["AI Chat", "社内資料を根拠に、社員の質問へ回答します。"],
+          documents: ["Knowledge DB", "登録資料、公開状態、承認待ちを管理します。"],
+          approvals: ["Approvals", "承認フローはTeamOS側と連携予定です。"],
+          teams: ["Teams", "部署、担当者、公開範囲を連携予定です。"],
+          suggestions: ["AI Suggestions", "不足ナレッジとFAQ候補をAIが提案します。"],
+          reports: ["Reports", "回答率、未解決率、資料更新状況を分析します。"],
+          settings: ["Settings", "回答ルールと公開範囲を管理します。"]
+        };
+        const current = headings[data.view] || headings.dashboard;
+        root.querySelector("#tosk-heading").textContent = current[0];
+        root.querySelector("#tosk-subtitle").textContent = current[1];
+        renderTasks(root);
+        renderKanban(root);
+        renderNotices(root);
+        renderChat(root);
+        renderDocs(root);
+        safeIcons();
+      }
+
+      function renderTasks(root) {
+        const list = root.querySelector("#tosk-task-list");
+        if (!list) return;
+        const tasks = data.tasks.filter((task) => task.tab === data.activeTaskTab);
+        list.innerHTML = tasks.length ? tasks.map((task) => `
+          <div class="tosk-task-row" data-task-id="${task.id}">
+            <span class="tosk-radio"></span>
+            <div><strong>${task.title}</strong><small>${task.project}</small></div>
+            <span class="tosk-date">${task.due}</span>
+            <span class="tosk-priority">${task.priority}</span>
+            <div class="tosk-task-meter"><i style="--value:${task.progress}%"></i></div>
+          </div>
+        `).join("") : `<div class="tosk-empty">この期間の対応はありません。</div>`;
+        root.querySelectorAll("[data-task-tab]").forEach((tab) => tab.classList.toggle("is-active", tab.dataset.taskTab === data.activeTaskTab));
+      }
+
+      function renderKanban(root) {
+        const kanban = root.querySelector("#tosk-kanban");
+        if (!kanban) return;
+        const columns = [
+          ["todo", "未着手", 12, "#fbfbfd"],
+          ["doing", "作成中", 18, "#eff6ff"],
+          ["approval", "承認待ち", 7, "#fff7ed"],
+          ["done", "公開済み", 21, "#ecfdf5"]
+        ];
+        kanban.innerHTML = columns.map(([key, label, count, tone]) => {
+          const cards = data.cards[key].filter((card) => !data.filterHigh || card.tags.includes("Must"));
+          return `
+            <section class="tosk-column" style="--tone:${tone}">
+              <div class="tosk-column-head"><span>${label}</span><span>${count}</span></div>
+              ${cards.map((card) => `
+                <button class="tosk-mini-card" type="button" data-card-title="${card.title}">
+                  <strong>${card.title}</strong>
+                  <small>${card.owner}　${card.due}</small>
+                  <div class="tosk-card-tags">${card.tags.map((tag) => `<span class="tosk-tag ${tagClass(tag)}">${tag}</span>`).join("")}</div>
+                </button>
+              `).join("") || `<div class="tosk-empty">高優先度なし</div>`}
+              <button class="tosk-column-more" type="button" data-action="column-more">+ ${Math.max(3, count - cards.length)}件のナレッジ</button>
+            </section>
+          `;
+        }).join("");
+      }
+
+      function renderNotices(root) {
+        const notices = root.querySelector("#tosk-notices");
+        if (!notices) return;
+        const groups = [...new Set(data.notices.map((notice) => notice.group))];
+        notices.innerHTML = groups.map((group) => {
+          const items = data.notices.filter((notice) => notice.group === group);
+          return `
+            <section class="tosk-notice-group">
+              <h3>${group}<span>${items.length}件</span></h3>
+              ${items.map((notice) => `
+                <button class="tosk-notice" type="button" data-notice-title="${notice.title}">
+                  <span class="tosk-dot"></span>
+                  <div><strong>${notice.title}</strong><small>${notice.desc}</small></div>
+                  <span class="tosk-time">${notice.time}</span>
+                </button>
+              `).join("")}
+            </section>
+          `;
+        }).join("");
+      }
+
+      function renderChat(root) {
+        const box = root.querySelector("#tosk-messages");
+        if (!box) return;
+        box.innerHTML = data.chat.map((msg) => `
+          <div class="tosk-message ${msg.role === "user" ? "is-user" : "is-ai"}">
+            ${msg.text}
+            ${msg.sources ? `<div class="tosk-source-list">${msg.sources.map((src) => `<span class="tosk-source">${src}</span>`).join("")}</div>` : ""}
+          </div>
+        `).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderDocs(root) {
+        const list = root.querySelector("#tosk-doc-list");
+        if (!list) return;
+        list.innerHTML = data.docs.map((doc) => `
+          <button class="tosk-notice" type="button" data-doc-title="${doc.title}">
+            <span class="tosk-dot"></span>
+            <div><strong>${doc.title}</strong><small>${doc.type} / ${doc.owner}</small></div>
+            <span class="tosk-tag ${doc.status === "公開済み" ? "is-green" : doc.status === "承認待ち" ? "is-blue" : "is-red"}">${doc.status}</span>
+          </button>
+        `).join("");
+      }
+
+      function bind(root) {
+        root.addEventListener("click", (event) => {
+          const view = event.target.closest("[data-view]");
+          if (view) {
+            const nextView = view.dataset.view;
+            if (!["dashboard", "chat", "documents"].includes(nextView)) {
+              const labels = {
+                approvals: "Approvals",
+                teams: "Teams",
+                suggestions: "AI Suggestions",
+                reports: "Reports",
+                settings: "Settings"
+              };
+              openModal(root, labels[nextView] || "TeamOS連携", `<div class="tosk-empty">${labels[nextView] || "この画面"} はTauros TeamOS本体と合体したときに接続する画面です。今はナレッジAI側の接続口として用意しています。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+              return;
+            }
+            data.view = nextView;
+            paint(root);
+            return;
+          }
+          const tab = event.target.closest("[data-task-tab]");
+          if (tab) {
+            data.activeTaskTab = tab.dataset.taskTab;
+            renderTasks(root);
+            return;
+          }
+          const action = event.target.closest("[data-action]");
+          if (action) {
+            handleAction(root, action.dataset.action);
+            return;
+          }
+          const card = event.target.closest("[data-card-title]");
+          if (card) {
+            openModal(root, card.dataset.cardTitle, `<div class="tosk-empty">このナレッジカードは、TeamOSのタスク・承認・通知に接続できるカードです。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+            return;
+          }
+          const notice = event.target.closest("[data-notice-title]");
+          if (notice) {
+            openModal(root, notice.dataset.noticeTitle, `<div class="tosk-empty">通知詳細を表示しました。将来はTeamOSの通知センターと同期します。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+            return;
+          }
+          const doc = event.target.closest("[data-doc-title]");
+          if (doc) {
+            openModal(root, doc.dataset.docTitle, `<div class="tosk-empty">資料詳細です。公開範囲、要約、参照元、承認履歴をここに表示します。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+          }
+        });
+        root.addEventListener("submit", (event) => {
+          if (event.target.id !== "tosk-chat-form") return;
+          event.preventDefault();
+          const input = root.querySelector("#tosk-chat-input");
+          const value = input.value.trim();
+          if (!value) return;
+          data.chat.push({ role: "user", text: value });
+          if (value.includes("スマホ") || value.includes("紛失")) {
+            data.chat.push({ role: "ai", text: "社用スマホ紛失時の正式手順はまだ未整備です。不足ナレッジとしてTeamOSの作成中カードに追加できます。", sources: ["不足ナレッジ候補 #KT-014"] });
+          } else {
+            data.chat.push({ role: "ai", text: "関連資料から回答候補を作成しました。必要に応じて承認フローに回せます。", sources: ["Knowledge DB", "AI提案ログ"] });
+          }
+          input.value = "";
+          renderChat(root);
+          toast(root, "AIが回答しました");
+        });
+        root.addEventListener("input", (event) => {
+          if (event.target.id !== "tosk-search-input") return;
+          const word = event.target.value.trim();
+          if (!word) return;
+          const hits = [...data.tasks.map((t) => t.title), ...data.docs.map((d) => d.title), ...data.notices.map((n) => n.title)].filter((item) => item.includes(word));
+          if (hits.length) toast(root, `検索ヒット：${hits.slice(0, 2).join(" / ")}`);
+        });
+        root.querySelector("#tosk-modal-backdrop").addEventListener("click", (event) => {
+          if (event.target.id === "tosk-modal-backdrop") closeModal(root);
+        });
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") closeModal(root);
+        });
+      }
+
+      function handleAction(root, action) {
+        if (action === "close-modal") return closeModal(root);
+        if (action === "create") {
+          openModal(root, "新規作成", `
+            <div class="tosk-field"><label>作成タイプ</label><select><option>ナレッジ資料</option><option>不足ナレッジ</option><option>承認依頼</option></select></div>
+            <div class="tosk-field"><label>タイトル</label><input id="tosk-create-title" value="社用スマホ紛失対応" /></div>
+            <div class="tosk-field"><label>メモ</label><textarea>社員からの質問が増えているため、対応手順を作成します。</textarea></div>
+          `, `<button class="tosk-btn" type="button" data-action="close-modal">キャンセル</button><button class="tosk-btn is-red" type="button" data-action="save-create">作成</button>`);
+          return;
+        }
+        if (action === "save-create") {
+          const title = root.querySelector("#tosk-create-title")?.value || "新規ナレッジ";
+          data.cards.doing.unshift({ title, owner: "山田太郎", due: "06/12", tags: ["Must", "作成中"] });
+          closeModal(root);
+          renderKanban(root);
+          toast(root, "作成中カードに追加しました");
+          return;
+        }
+        if (action === "help") {
+          openModal(root, "ヘルプ", `<div class="tosk-empty">この画面は、Tauros TeamOSに合体できるナレッジAIモジュールです。左メニューや通知、承認フローと接続する前提で作っています。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+          return;
+        }
+        if (action === "upload") {
+          openModal(root, "資料追加", `
+            <div class="tosk-field"><label>資料名</label><input id="tosk-doc-title" value="新しい社内マニュアル" /></div>
+            <div class="tosk-field"><label>部署</label><select><option>総務</option><option>人事</option><option>経理</option><option>情シス</option></select></div>
+            <div class="tosk-field"><label>要約メモ</label><textarea>アップロード後、AI要約と参照元検索に反映します。</textarea></div>
+          `, `<button class="tosk-btn" type="button" data-action="close-modal">キャンセル</button><button class="tosk-btn is-red" type="button" data-action="save-doc">登録</button>`);
+          return;
+        }
+        if (action === "toggle-filter") {
+          data.filterHigh = !data.filterHigh;
+          renderKanban(root);
+          toast(root, data.filterHigh ? "高優先度のみ表示しました" : "すべてのナレッジを表示しました");
+          return;
+        }
+        if (action === "save-doc") {
+          const title = root.querySelector("#tosk-doc-title")?.value || "新しい社内マニュアル";
+          data.docs.unshift({ id: Date.now(), title, status: "承認待ち", owner: "総務", type: "Draft" });
+          closeModal(root);
+          renderDocs(root);
+          toast(root, "資料を登録しました");
+          return;
+        }
+        if (action === "all-tasks" || action === "all-kanban" || action === "all-notices" || action === "column-more") {
+          openModal(root, "一覧", `<div class="tosk-empty">TeamOS本体と合体後は、ここから該当一覧へ遷移します。現在はモジュール単体の仮動作です。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+          return;
+        }
+        if (action === "bell") {
+          openModal(root, "通知", `<div class="tosk-empty">未読通知が3件あります。</div>`, `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`);
+        }
+      }
+
+      function openModal(root, title, body, actions) {
+        root.querySelector("#tosk-modal-title").textContent = title;
+        root.querySelector("#tosk-modal-body").innerHTML = body;
+        root.querySelector("#tosk-modal-actions").innerHTML = actions || `<button class="tosk-btn is-red" type="button" data-action="close-modal">閉じる</button>`;
+        root.querySelector("#tosk-modal-backdrop").classList.add("is-open");
+        root.querySelector("#tosk-modal-backdrop").setAttribute("aria-hidden", "false");
+        safeIcons();
+      }
+
+      function closeModal(root) {
+        root.querySelector("#tosk-modal-backdrop").classList.remove("is-open");
+        root.querySelector("#tosk-modal-backdrop").setAttribute("aria-hidden", "true");
+      }
+
+      function toast(root, message) {
+        const toastEl = root.querySelector("#tosk-toast");
+        toastEl.textContent = message;
+        toastEl.classList.add("is-open");
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => toastEl.classList.remove("is-open"), 2400);
+      }
+
+      window.TaurosKnowledgeModule = {
+        mount(target, options) {
+          const root = typeof target === "string" ? document.querySelector(target) : target;
+          if (!root) throw new Error("TaurosKnowledgeModule mount target not found");
+          render(root, options);
+        },
+        getState() {
+          return JSON.parse(JSON.stringify(data));
+        }
+      };
+
+      window.TaurosKnowledgeModule.mount("#tauros-knowledge-root", { slot: "standalone" });
+    })();
+  </script>
+</body>
+</html>

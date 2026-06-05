@@ -1,0 +1,26 @@
+node_modules/
+.next/
+.turbo/
+dist/
+build/
+
+# Local browser profiles generated during visual checks.
+chrome-profile*/
+**/chrome-profile*/
+**/.browser-profile*/
+
+# Environment files can contain credentials. Keep examples only.
+.env
+.env.*
+!.env.example
+
+# Temporary files.
+*.log
+*.tmp
+
+# Nested repositories from copied projects.
+.git/
+
+# OS/editor noise.
+.DS_Store
+Thumbs.db

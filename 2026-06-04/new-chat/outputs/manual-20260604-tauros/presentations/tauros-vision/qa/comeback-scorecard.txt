@@ -1,0 +1,17 @@
+story: 5/5
+specificity: 5/5
+rhythm: 4/5
+whitespace: 4/5
+chart clarity: 4/5
+typography: 5/5
+restraint: 4/5
+precision: 4/5
+coherence: 5/5
+reference delta: n/a
+
+total: 40/45
+
+Note:
+This deck uses only user-provided company facts and does not invent market size
+or financial metrics. Official logo/brand assets were not provided, so no
+fabricated logo is included.

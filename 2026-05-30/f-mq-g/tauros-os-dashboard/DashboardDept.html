@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<div class="app">
+  <?!= includeTauros_('CommonSidebar', { page: page }) ?>
+  <main class="main">
+    <div class="topbar"><div class="title">営業部別ダッシュボード</div><button onclick="loadDept()">更新</button></div>
+    <div class="content">
+      <div class="toolbar"><div><label>営業部</label><select id="selector" onchange="loadDept(this.value)"></select></div></div>
+      <div class="kpi-grid" id="cards"></div>
+      <div class="split section"><div class="panel"><h3>目標進捗</h3><div id="progress"></div></div><div class="panel"><h3>収益KPI</h3><div class="kpi-grid" id="revenue"></div></div></div>
+      <div class="split section"><div id="bars"></div><div class="panel"><h3>F・経費管理</h3><div class="kpi-grid" id="expense"></div></div></div>
+      <div class="section" id="table"></div>
+    </div>
+  </main>
+</div>
+<script>
+async function loadDept(name) {
+  const data = await taurosRun('getTaurosDeptDashboard', [name || '']);
+  const sel = document.getElementById('selector');
+  sel.innerHTML = data.names.map(n => `<option ${n === data.selectedName ? 'selected' : ''}>${taurosEsc(n)}</option>`).join('');
+  taurosRenderCards('cards', data.cards);
+  taurosRenderCards('revenue', data.revenueCards);
+  taurosRenderCards('expense', data.expenseCards);
+  taurosRenderProgress('progress', data.progress);
+  taurosRenderBars('bars', data.comparisons);
+  taurosRenderTable('table', data.table);
+}
+loadDept();
+</script>
+</body>
+</html>
+

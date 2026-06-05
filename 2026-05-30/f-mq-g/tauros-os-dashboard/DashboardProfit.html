@@ -1,0 +1,8 @@
+<!doctype html>
+<html>
+<head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<div class="app"><?!= includeTauros_('CommonSidebar', { page: page }) ?><main class="main"><div class="topbar"><div class="title">収益管理</div><button onclick="loadSimple()">更新</button></div><div class="content"><div class="kpi-grid" id="cards"></div><div class="section" id="bars"></div><div class="section" id="table"></div></div></main></div>
+<script>async function loadSimple(){const d=await taurosRun('getTaurosSimpleDashboard',['profit']);taurosRenderCards('cards',d.cards);taurosRenderBars('bars',d.comparisons);taurosRenderTable('table',d.table);}loadSimple();</script>
+</body></html>
+

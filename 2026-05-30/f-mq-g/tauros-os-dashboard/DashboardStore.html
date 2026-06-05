@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<div class="app">
+  <?!= includeTauros_('CommonSidebar', { page: page }) ?>
+  <main class="main">
+    <div class="topbar"><div class="title">店舗別ダッシュボード</div><button onclick="loadStore()">更新</button></div>
+    <div class="content">
+      <div class="toolbar"><div><label>店舗</label><select id="selector" onchange="loadStore(this.value)"></select></div></div>
+      <div class="kpi-grid" id="cards"></div>
+      <div class="split section"><div class="panel"><h3>目標進捗</h3><div id="progress"></div></div><div class="panel"><h3>経費KPI</h3><div class="kpi-grid" id="expense"></div></div></div>
+      <div class="section" id="bars"></div>
+      <div class="section" id="table"></div>
+    </div>
+  </main>
+</div>
+<script>
+async function loadStore(name) {
+  const data = await taurosRun('getTaurosStoreDashboard', [name || '']);
+  document.getElementById('selector').innerHTML = data.names.map(n => `<option ${n === data.selectedName ? 'selected' : ''}>${taurosEsc(n)}</option>`).join('');
+  taurosRenderCards('cards', data.cards);
+  taurosRenderCards('expense', data.expenseCards);
+  taurosRenderProgress('progress', data.progress);
+  taurosRenderBars('bars', data.comparisons);
+  taurosRenderTable('table', data.table);
+}
+loadStore();
+</script>
+</body>
+</html>
+

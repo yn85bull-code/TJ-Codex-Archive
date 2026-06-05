@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<div class="app">
+  <?!= includeTauros_('CommonSidebar', { page: page }) ?>
+  <main class="main">
+    <div class="topbar"><div class="title">デイリータスクアラート</div><button onclick="loadAlerts()">更新</button></div>
+    <div class="content">
+      <div class="alert-summary" id="summary"></div>
+      <div class="split section">
+        <div class="panel"><h3>担当者別件数</h3><div id="byStaff"></div></div>
+        <div class="panel"><h3>店舗別件数</h3><div id="byStore"></div></div>
+      </div>
+      <div class="section" id="table"></div>
+    </div>
+  </main>
+</div>
+<script>
+function groupHtml(rows) {
+  return (rows || []).map(r => `<div class="bar-row"><div>${taurosEsc(r.name)}</div><div class="bar-track"><div class="bar red" style="width:${Math.min(100, r.count * 8)}%"></div></div><div>${r.count}件</div></div>`).join('');
+}
+async function loadAlerts() {
+  const data = await taurosRun('getTaurosAlerts');
+  document.getElementById('summary').innerHTML = [
+    ['緊急件数', data.summary.critical, 'severity-critical'],
+    ['本日対応', data.summary.today, 'severity-today'],
+    ['予定/警告', data.summary.warning, 'severity-warning'],
+    ['総件数', data.summary.total, '']
+  ].map(x => `<div class="kpi ${x[2]}"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');
+  document.getElementById('byStaff').innerHTML = groupHtml(data.byStaff);
+  document.getElementById('byStore').innerHTML = groupHtml(data.byStore);
+  const rows = data.items.map(a => ({
+    重要度: a.severity,
+    アラート種別: a.type,
+    シート名: a.sheetName,
+    行番号: a.rowNumber,
+    車台番号: a.chassis,
+    車種: a.carName,
+    担当者: a.staff,
+    拠点: a.store,
+    予定日: a.dueDate,
+    内容: a.message
+  }));
+  taurosRenderTable('table', rows);
+}
+loadAlerts();
+setInterval(loadAlerts, 5 * 60 * 1000);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,5 @@
+メールアドレス,氏名,権限,所属,営業部
+your-email@example.com,管理者名,管理者,本部,本部
+manager@example.com,責任者名,責任者,柏本店,本部
+staff@example.com,営業担当名,営業,千葉店,千葉営業部
+viewer@example.com,閲覧者名,閲覧,本部,本部

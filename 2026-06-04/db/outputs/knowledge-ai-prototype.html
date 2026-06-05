@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tauros KnowledgeOS - 社内ナレッジAI</title>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --red: #d80b22;
+      --red-2: #f04455;
+      --red-soft: #fff0f2;
+      --ink: #0f1115;
+      --muted: #6f7480;
+      --line: #e7e8ec;
+      --panel: #ffffff;
+      --paper: #fafafa;
+      --side: #0b1110;
+      --side-2: #151b1a;
+      --green: #0a8f62;
+      --blue: #4f6f9f;
+      --gold: #d99a00;
+      --shadow: 0 18px 48px rgba(15, 17, 21, 0.12);
+      --radius: 8px;
+      color-scheme: light;
+      font-family: "Inter", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(216, 11, 34, 0.05) 0 1px, transparent 1px 42px),
+        linear-gradient(0deg, rgba(216, 11, 34, 0.04) 0 1px, transparent 1px 42px),
+        #fff;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      padding: 18px 22px 24px;
+    }
+
+    .titlebar {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .product-title strong {
+      display: block;
+      font-size: clamp(22px, 2vw, 32px);
+      line-height: 1.1;
+    }
+
+    .product-title .red {
+      color: var(--red);
+    }
+
+    .product-title span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .control {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .select-wrap select,
+    .month-input {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 0 38px 0 12px;
+      outline: none;
+    }
+
+    .last-updated {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .btn {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 13px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn.icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .btn.red {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(216, 11, 34, 0.22);
+    }
+
+    .btn.soft {
+      border-color: #ffd4da;
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .frame {
+      max-width: 1540px;
+      margin: 0 auto;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 0;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+      min-height: calc(100vh - 112px);
+      padding: 18px 10px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.06), transparent 24%),
+        var(--side);
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .brand {
+      padding: 8px 12px 16px;
+      font-size: 23px;
+      font-weight: 900;
+    }
+
+    .brand .red {
+      color: #ff263d;
+    }
+
+    .nav {
+      display: grid;
+      gap: 7px;
+    }
+
+    .nav button {
+      width: 100%;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      border-radius: var(--radius);
+      padding: 0 13px;
+      color: rgba(255,255,255,0.82);
+      background: transparent;
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .nav button.active,
+    .nav button:hover {
+      color: #fff;
+      background: linear-gradient(180deg, #f01831, #c80018);
+      box-shadow: 0 12px 22px rgba(216, 11, 34, 0.28);
+    }
+
+    .side-meter {
+      margin: 22px 10px 0;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius);
+      background: var(--side-2);
+    }
+
+    .side-meter span {
+      color: rgba(255,255,255,0.7);
+      font-size: 12px;
+    }
+
+    .meter {
+      height: 7px;
+      margin-top: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.12);
+    }
+
+    .meter i {
+      display: block;
+      width: 84%;
+      height: 100%;
+      background: linear-gradient(90deg, #fff, #ff4054);
+    }
+
+    main {
+      min-width: 0;
+      padding: 22px 20px;
+      border: 1px solid var(--line);
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: rgba(255,255,255,0.92);
+      box-shadow: var(--shadow);
+    }
+
+    .main-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .main-head small {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .main-head h1 {
+      margin: 4px 0 0;
+      font-size: clamp(24px, 2.1vw, 34px);
+      line-height: 1.15;
+    }
+
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 16px 0 10px;
+      color: var(--red);
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .section-title .right {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(132px, 1fr));
+      gap: 12px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: 0 8px 22px rgba(15,17,21,0.06);
+    }
+
+    .kpi-card {
+      min-height: 146px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card.alert {
+      border-color: var(--red);
+      background: linear-gradient(180deg, #fff, #fff7f8);
+    }
+
+    .kpi-card .label {
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .kpi-card .value {
+      margin-top: 22px;
+      font-size: clamp(22px, 2vw, 29px);
+      font-weight: 950;
+      line-height: 1.05;
+    }
+
+    .kpi-card .sub {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .up {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .kpi-icon {
+      position: absolute;
+      top: 17px;
+      right: 14px;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .sparkline {
+      width: 100%;
+      height: 42px;
+      margin-top: 12px;
+    }
+
+    .bars {
+      height: 43px;
+      margin-top: 13px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 7px;
+      align-items: end;
+    }
+
+    .bars i {
+      display: block;
+      min-height: 10px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, #ff6474, var(--red));
+    }
+
+    .mini-card {
+      min-height: 104px;
+      padding: 13px;
+      position: relative;
+    }
+
+    .mini-card .value {
+      margin-top: 15px;
+      font-size: 23px;
+      font-weight: 950;
+    }
+
+    .mini-card .sub {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .mini-card .kpi-icon {
+      width: 32px;
+      height: 32px;
+      top: 13px;
+      right: 12px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .panel {
+      padding: 12px;
+    }
+
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-12 { grid-column: span 12; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 34px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head strong {
+      font-size: 15px;
+    }
+
+    .link-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .chat-box {
+      min-height: 290px;
+      max-height: 360px;
+      overflow: auto;
+      padding: 12px 0;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+
+    .message {
+      max-width: 88%;
+      padding: 11px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+      line-height: 1.62;
+      font-size: 13px;
+    }
+
+    .message.user {
+      justify-self: end;
+      border-color: #ffc7ce;
+      background: var(--red-soft);
+    }
+
+    .message.ai {
+      justify-self: start;
+      border-color: #efc4ca;
+    }
+
+    .sources {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .source {
+      border-radius: 999px;
+      border: 1px solid #ffd3d8;
+      background: #fff7f8;
+      color: var(--red);
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .composer input,
+    .modal input,
+    .modal select,
+    .modal textarea,
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 11px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .modal textarea {
+      min-height: 88px;
+      padding-top: 10px;
+      resize: vertical;
+    }
+
+    .row-list {
+      display: grid;
+      gap: 8px;
+      padding-top: 10px;
+    }
+
+    .data-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 9px;
+    }
+
+    .data-row.clickable {
+      cursor: pointer;
+    }
+
+    .data-row.clickable:hover {
+      border-color: #ffc1c9;
+      background: #fff9fa;
+    }
+
+    .file-icon {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .data-row strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .data-row span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 8px;
+      color: var(--red);
+      background: var(--red-soft);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .tag.gray {
+      color: var(--muted);
+      background: #f3f4f6;
+    }
+
+    .tag.green {
+      color: var(--green);
+      background: #eaf8f2;
+    }
+
+    .tag.gold {
+      color: #936400;
+      background: #fff4d7;
+    }
+
+    .progress-item {
+      display: grid;
+      gap: 6px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .progress-item:last-child {
+      border-bottom: 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .progress {
+      height: 18px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #f1f2f4;
+      border: 1px solid #eceef2;
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      color: #fff;
+      background: linear-gradient(90deg, #e60c24, #b90016);
+      text-align: center;
+      font-size: 11px;
+      line-height: 17px;
+      font-style: normal;
+      white-space: nowrap;
+    }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 9px;
+      font-size: 12px;
+    }
+
+    .rank-table th,
+    .rank-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .rank-table th:first-child,
+    .rank-table td:first-child,
+    .rank-table th:nth-child(2),
+    .rank-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .rank {
+      width: 22px;
+      height: 22px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #d5d7dd;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .rank.top {
+      background: var(--red);
+    }
+
+    .section-panel {
+      display: none;
+    }
+
+    .section-panel.active {
+      display: block;
+    }
+
+    .view-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #f7f8fa;
+    }
+
+    .tabs button {
+      min-height: 32px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 12px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .tabs button.active {
+      background: #fff;
+      color: var(--red);
+      box-shadow: 0 4px 12px rgba(15,17,21,0.08);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      display: none;
+      max-width: min(380px, calc(100vw - 40px));
+      padding: 13px 14px;
+      border: 1px solid #ffc4cb;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .toast.show {
+      display: block;
+      animation: pop 220ms ease-out;
+    }
+
+    @keyframes pop {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(15,17,21,0.42);
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(620px, 100%);
+      max-height: min(720px, calc(100vh - 36px));
+      overflow: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: 0 28px 80px rgba(15,17,21,0.28);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-head strong {
+      font-size: 17px;
+    }
+
+    .modal-body {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 0 16px 16px;
+    }
+
+    .result-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .empty {
+      padding: 18px;
+      border: 1px dashed #ffc2ca;
+      border-radius: var(--radius);
+      background: #fff8f9;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .hidden-file {
+      display: none;
+    }
+
+    @media (max-width: 1280px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(4, minmax(130px, 1fr));
+      }
+
+      .span-3,
+      .span-4 {
+        grid-column: span 6;
+      }
+
+      .span-5,
+      .span-6,
+      .span-7 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        padding: 12px;
+      }
+
+      .titlebar,
+      .main-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .top-controls,
+      .quick-actions {
+        justify-content: flex-start;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        min-height: unset;
+        border-radius: var(--radius);
+      }
+
+      .nav {
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+      }
+
+      main {
+        border-radius: var(--radius);
+        padding: 14px;
+      }
+
+      .kpi-grid,
+      .summary-grid,
+      .view-grid,
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .span-2,
+      .span-3,
+      .span-4,
+      .span-5,
+      .span-6,
+      .span-7,
+      .span-12 {
+        grid-column: span 1;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .nav {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .kpi-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .composer {
+        grid-template-columns: 1fr;
+      }
+
+      .data-row {
+        grid-template-columns: auto 1fr;
+      }
+
+      .data-row .tag {
+        grid-column: 2;
+        justify-self: start;
+      }
+
+      .rank-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="frame">
+      <header class="titlebar">
+        <div class="product-title">
+          <strong><span class="red">Tauros</span>-KnowledgeOS リデザイン設計図</strong>
+          <span>社員の質問を社内資料から根拠つきで返す、白と赤のナレッジダッシュボード</span>
+        </div>
+        <div class="top-controls">
+          <label class="select-wrap" aria-label="部署選択">
+            <select id="departmentSelect">
+              <option>東京本部 / 全社ナレッジ</option>
+              <option>人事部 / 就業規則</option>
+              <option>総務部 / 申請手順</option>
+              <option>情報システム / IT規定</option>
+            </select>
+          </label>
+          <input id="monthInput" class="month-input" type="month" value="2026-06" />
+          <span class="last-updated">最終更新：<b id="updatedAt">2026/06/04 20:45</b></span>
+          <button id="refreshBtn" class="btn red" type="button"><i data-lucide="refresh-cw"></i>更新</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="brand"><span class="red">T</span>-KnowledgeOS</div>
+          <nav class="nav" aria-label="メニュー">
+            <button class="active" type="button" data-view="home"><i data-lucide="home"></i>HOME</button>
+            <button type="button" data-view="chat"><i data-lucide="message-square"></i>チャット</button>
+            <button type="button" data-view="documents"><i data-lucide="database"></i>資料管理</button>
+            <button type="button" data-view="summary"><i data-lucide="sparkles"></i>要約</button>
+            <button type="button" data-view="gaps"><i data-lucide="alert-circle"></i>不足ナレッジ</button>
+            <button type="button" data-view="settings"><i data-lucide="settings"></i>設定</button>
+          </nav>
+          <div class="side-meter">
+            <span>ナレッジ充足率</span>
+            <div class="meter"><i id="coverageMeter"></i></div>
+          </div>
+        </aside>
+
+        <main>
+          <div class="main-head">
+            <div>
+              <small>選択中の部門</small>
+              <h1 id="pageHeading">東京本部 / 全社ナレッジ</h1>
+            </div>
+            <div class="quick-actions">
+              <button id="searchBtn" class="btn icon" type="button" title="検索"><i data-lucide="search"></i></button>
+              <button id="uploadBtn" class="btn soft" type="button"><i data-lucide="upload"></i>資料追加</button>
+              <button id="newQuestionBtn" class="btn red" type="button"><i data-lucide="plus"></i>新規質問</button>
+            </div>
+          </div>
+
+          <section id="homeView" class="section-panel active" data-panel="home">
+            <div class="section-title">
+              <span>最重要KPI（トップライン）</span>
+              <span class="right">社内資料・質問ログ・不足情報を一画面で把握</span>
+            </div>
+            <div class="kpi-grid">
+              <article class="card kpi-card">
+                <span class="label">登録資料</span>
+                <span class="kpi-icon"><i data-lucide="files"></i></span>
+                <div class="value"><span id="docCount">128</span>件</div>
+                <div class="sub">前月比 <span class="up">▲ 12.5%</span></div>
+                <svg class="sparkline" viewBox="0 0 180 42" aria-hidden="true">
+                  <polyline points="0,29 14,21 28,26 42,18 56,22 70,11 84,25 98,10 112,17 126,8 140,18 154,13 168,20 180,12" fill="none" stroke="#f04455" stroke-width="3" />
+                </svg>
+              </article>
+              <article class="card kpi-card">
+                <span class="label">回答済み</span>
+                <span class="kpi-icon"><i data-lucide="bot"></i></span>
+                <div class="value"><span id="answeredCount">842</span>件</div>
+                <div class="sub">前月比 <span class="up">▲ 10.3%</span></div>
+                <div class="bars" aria-hidden="true"><i style="height: 48%"></i><i style="height: 34%"></i><i style="height: 55%"></i><i style="height: 41%"></i><i style="height: 68%"></i><i style="height: 50%"></i><i style="height: 37%"></i><i style="height: 72%"></i><i style="height: 61%"></i><i style="height: 54%"></i></div>
+              </article>
+              <article class="card kpi-card">
+                <span class="label">回答率</span>
+                <span class="kpi-icon"><i data-lucide="circle-check"></i></span>
+                <div class="value"><span id="answerRate">84</span>%</div>
+                <div class="sub">前月比 <span class="up">▲ 8.9%</span></div>
+              </article>
+              <article class="card kpi-card alert">
+                <span class="label">不足ナレッジ</span>
+                <span class="kpi-icon"><i data-lucide="alert-triangle"></i></span>
+                <div class="value"><span id="gapCount">23</span>件</div>
+                <div class="sub">前日比 <span class="up">▲ 5件</span></div>
+              </article>
+              <article class="card kpi-card">
+                <span class="label">要約済み</span>
+                <span class="kpi-icon"><i data-lucide="sparkles"></i></span>
+                <div class="value"><span id="summaryCount">96</span>件</div>
+                <div class="sub">前月比 <span class="up">▲ 9.1%</span></div>
+              </article>
+              <article class="card kpi-card">
+                <span class="label">参照元つき回答</span>
+                <span class="kpi-icon"><i data-lucide="link"></i></span>
+                <div class="value">91%</div>
+                <div class="sub">前月比 <span class="up">▲ 6.3%</span></div>
+              </article>
+            </div>
+
+            <div class="section-title">
+              <span>HOMEサマリー</span>
+              <span class="right">日次の動きをコンパクトに表示</span>
+            </div>
+            <div class="summary-grid">
+              <article class="card mini-card"><span class="label">社員質問</span><span class="kpi-icon"><i data-lucide="message-circle"></i></span><div class="value">168件</div><div class="sub">前日比 <span class="up">▲ 14件</span></div></article>
+              <article class="card mini-card"><span class="label">資料追加</span><span class="kpi-icon"><i data-lucide="upload"></i></span><div class="value" id="addedToday">8件</div><div class="sub">前日比 <span class="up">▲ 3件</span></div></article>
+              <article class="card mini-card"><span class="label">承認待ち</span><span class="kpi-icon"><i data-lucide="clipboard-check"></i></span><div class="value">12件</div><div class="sub">前日比 <span class="up">▲ 2件</span></div></article>
+              <article class="card mini-card"><span class="label">FAQ候補</span><span class="kpi-icon"><i data-lucide="list-plus"></i></span><div class="value">31件</div><div class="sub">前日比 <span class="up">▲ 6件</span></div></article>
+              <article class="card mini-card"><span class="label">部署数</span><span class="kpi-icon"><i data-lucide="building-2"></i></span><div class="value">9部門</div><div class="sub">全社公開 74%</div></article>
+              <article class="card mini-card"><span class="label">管理者</span><span class="kpi-icon"><i data-lucide="users"></i></span><div class="value">22名</div><div class="sub">前日比 <span class="up">▲ 1名</span></div></article>
+              <article class="card mini-card alert"><span class="label">未解決率</span><span class="kpi-icon"><i data-lucide="target"></i></span><div class="value">13.6%</div><div class="sub">前日比 ▲ 2.1pt</div></article>
+            </div>
+
+            <div class="content-grid">
+              <article class="card panel span-5">
+                <div class="panel-head">
+                  <strong>社員用チャット</strong>
+                  <button class="link-btn" type="button" data-open-view="chat">詳しく見る ＞</button>
+                </div>
+                <div id="chatBox" class="chat-box">
+                  <div class="message user">有給の半休申請はいつまでに出せばいい？</div>
+                  <div class="message ai">半休申請は、原則として取得日の前営業日までに勤怠システムから申請します。承認者は所属長です。<div class="sources"><span class="source">就業規則 p.18</span><span class="source">勤怠マニュアル p.7</span></div></div>
+                  <div class="message user">社用スマホを紛失した場合は？</div>
+                  <div class="message ai">関連する社内資料が見つかりませんでした。この質問は不足ナレッジとして記録しました。<div class="sources"><span class="source">不足ナレッジ #042</span></div></div>
+                </div>
+                <form id="chatForm" class="composer">
+                  <input id="questionInput" aria-label="質問入力" value="経費精算の締め日はいつ？" />
+                  <button class="btn red" type="submit"><i data-lucide="send"></i>送信</button>
+                </form>
+              </article>
+
+              <article class="card panel span-3">
+                <div class="panel-head">
+                  <strong>資料管理</strong>
+                  <button class="link-btn" type="button" data-open-view="documents">詳しく見る ＞</button>
+                </div>
+                <div id="docList" class="row-list"></div>
+              </article>
+
+              <article class="card panel span-4">
+                <div class="panel-head">
+                  <strong>ナレッジ充足進捗</strong>
+                  <button class="link-btn" type="button" data-detail="progress">詳しく見る ＞</button>
+                </div>
+                <div class="progress-item">
+                  <div class="progress-label"><span>全社公開資料</span><span>84%</span></div>
+                  <div class="progress"><i style="width: 84%">84%</i></div>
+                </div>
+                <div class="progress-item">
+                  <div class="progress-label"><span>部署別資料</span><span>61%</span></div>
+                  <div class="progress"><i style="width: 61%">61%</i></div>
+                </div>
+                <div class="progress-item">
+                  <div class="progress-label"><span>不足ナレッジ対応</span><span>46%</span></div>
+                  <div class="progress"><i style="width: 46%">46%</i></div>
+                </div>
+              </article>
+
+              <article class="card panel span-5">
+                <div class="panel-head">
+                  <strong>不足ナレッジ</strong>
+                  <button class="link-btn" type="button" data-open-view="gaps">詳しく見る ＞</button>
+                </div>
+                <div class="toolbar">
+                  <div class="tabs" role="tablist" aria-label="不足ナレッジ状態">
+                    <button class="active" type="button" data-gap-tab="open">未対応</button>
+                    <button type="button" data-gap-tab="doing">対応中</button>
+                    <button type="button" data-gap-tab="done">完了</button>
+                  </div>
+                </div>
+                <div id="gapList" class="row-list"></div>
+              </article>
+
+              <article class="card panel span-7">
+                <div class="panel-head">
+                  <strong>個人実績（ナレッジ改善）</strong>
+                  <button class="link-btn" type="button" data-detail="ranking">詳しく見る ＞</button>
+                </div>
+                <table class="rank-table">
+                  <thead>
+                    <tr><th>順位</th><th>担当者</th><th>追加資料</th><th>解決</th><th>貢献率</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="rank top">1</span></td><td>山田 太郎</td><td>32件</td><td>12件</td><td>25.6%</td></tr>
+                    <tr><td><span class="rank">2</span></td><td>佐藤 花子</td><td>28件</td><td>10件</td><td>24.1%</td></tr>
+                    <tr><td><span class="rank">3</span></td><td>鈴木 一郎</td><td>24件</td><td>9件</td><td>22.8%</td></tr>
+                    <tr><td>4</td><td>田中 美咲</td><td>21件</td><td>8件</td><td>21.7%</td></tr>
+                    <tr><td>5</td><td>高橋 健</td><td>19件</td><td>7件</td><td>20.3%</td></tr>
+                  </tbody>
+                </table>
+              </article>
+            </div>
+          </section>
+
+          <section id="chatView" class="section-panel" data-panel="chat">
+            <div class="toolbar">
+              <div class="section-title" style="margin:0;"><span>チャット</span><span class="right">社内資料のみを根拠に回答</span></div>
+              <button class="btn soft" type="button" data-fill-question="就業規則の最新版はどれ？"><i data-lucide="wand-sparkles"></i>質問例</button>
+            </div>
+            <article class="card panel">
+              <div id="chatBoxFull" class="chat-box"></div>
+              <form id="chatFormFull" class="composer">
+                <input id="questionInputFull" aria-label="質問入力" placeholder="質問を入力してください" />
+                <button class="btn red" type="submit"><i data-lucide="send"></i>送信</button>
+              </form>
+            </article>
+          </section>
+
+          <section id="documentsView" class="section-panel" data-panel="documents">
+            <div class="toolbar">
+              <div class="section-title" style="margin:0;"><span>資料管理</span><span class="right">PDF / Word / Excel / CSV / テキスト</span></div>
+              <button class="btn red" type="button" data-upload-open><i data-lucide="upload"></i>資料追加</button>
+            </div>
+            <div class="view-grid">
+              <article class="card panel span-8">
+                <div class="panel-head"><strong>登録資料一覧</strong><button class="link-btn" type="button" data-detail="documents">一覧を確認 ＞</button></div>
+                <div id="docListFull" class="row-list"></div>
+              </article>
+              <article class="card panel span-4">
+                <div class="panel-head"><strong>カテゴリ別</strong></div>
+                <div class="progress-item"><div class="progress-label"><span>人事</span><span>38件</span></div><div class="progress"><i style="width: 74%">74%</i></div></div>
+                <div class="progress-item"><div class="progress-label"><span>総務</span><span>31件</span></div><div class="progress"><i style="width: 64%">64%</i></div></div>
+                <div class="progress-item"><div class="progress-label"><span>IT</span><span>24件</span></div><div class="progress"><i style="width: 58%">58%</i></div></div>
+              </article>
+            </div>
+          </section>
+
+          <section id="summaryView" class="section-panel" data-panel="summary">
+            <div class="toolbar">
+              <div class="section-title" style="margin:0;"><span>要約</span><span class="right">資料から手順・FAQ・変更点を抽出</span></div>
+              <button id="generateSummaryBtn" class="btn red" type="button"><i data-lucide="sparkles"></i>要約生成</button>
+            </div>
+            <div class="view-grid">
+              <article class="card panel span-6">
+                <div class="panel-head"><strong>自動要約キュー</strong></div>
+                <div id="summaryQueue" class="row-list"></div>
+              </article>
+              <article class="card panel span-6">
+                <div class="panel-head"><strong>生成結果</strong></div>
+                <div id="summaryResult" class="empty">要約生成を押すと、選択資料の要約サンプルを表示します。</div>
+              </article>
+            </div>
+          </section>
+
+          <section id="gapsView" class="section-panel" data-panel="gaps">
+            <div class="toolbar">
+              <div class="section-title" style="margin:0;"><span>不足ナレッジ</span><span class="right">答えられない質問を資料追加につなげる</span></div>
+              <button id="addGapBtn" class="btn red" type="button"><i data-lucide="plus"></i>不足を追加</button>
+            </div>
+            <article class="card panel">
+              <div class="tabs" role="tablist" aria-label="不足ナレッジ状態">
+                <button class="active" type="button" data-gap-tab="open">未対応</button>
+                <button type="button" data-gap-tab="doing">対応中</button>
+                <button type="button" data-gap-tab="done">完了</button>
+              </div>
+              <div id="gapListFull" class="row-list"></div>
+            </article>
+          </section>
+
+          <section id="settingsView" class="section-panel" data-panel="settings">
+            <div class="section-title"><span>設定</span><span class="right">権限・公開範囲・回答ルール</span></div>
+            <div class="view-grid">
+              <article class="card panel span-4">
+                <div class="panel-head"><strong>回答ルール</strong></div>
+                <div class="row-list">
+                  <div class="data-row"><span class="file-icon"><i data-lucide="shield-check"></i></span><div><strong>根拠なし回答を禁止</strong><span>資料がない場合は不足ナレッジへ登録</span></div><span class="tag green">ON</span></div>
+                  <div class="data-row"><span class="file-icon"><i data-lucide="link"></i></span><div><strong>参照元表示</strong><span>ファイル名・ページを回答に表示</span></div><span class="tag green">ON</span></div>
+                </div>
+              </article>
+              <article class="card panel span-4">
+                <div class="panel-head"><strong>公開範囲</strong></div>
+                <div class="row-list">
+                  <div class="data-row"><span class="file-icon"><i data-lucide="users"></i></span><div><strong>全社員</strong><span>全社共通マニュアル</span></div><span class="tag">74%</span></div>
+                  <div class="data-row"><span class="file-icon"><i data-lucide="building-2"></i></span><div><strong>部署限定</strong><span>部署別運用ルール</span></div><span class="tag gray">26%</span></div>
+                </div>
+              </article>
+              <article class="card panel span-4">
+                <div class="panel-head"><strong>Teams連携</strong></div>
+                <div class="row-list">
+                  <div class="data-row"><span class="file-icon"><i data-lucide="message-square-share"></i></span><div><strong>将来導入</strong><span>WEB版安定後に社内チャットへ展開</span></div><span class="tag gold">後続</span></div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <div class="footer-note">
+            <span>データ集計基準：当日0:00 - 現在時刻 / 比較対象：前月同期間・前日</span>
+            <span>© 2026 Tauros KnowledgeOS prototype</span>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <input id="hiddenFile" class="hidden-file" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" />
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modalTitle">詳細</strong>
+        <button id="modalClose" class="btn icon" type="button" title="閉じる"><i data-lucide="x"></i></button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const state = {
+      activeView: "home",
+      activeGapTab: "open",
+      docs: [
+        { id: 1, title: "経費精算マニュアル", type: "PDF", category: "経理", status: "公開", summary: "締め日、承認者、領収書添付の手順を整理済み", updated: "2026/06/01" },
+        { id: 2, title: "勤怠・有給申請ルール", type: "Word", category: "人事", status: "公開", summary: "有給、半休、事後申請の条件を要約済み", updated: "2026/05/28" },
+        { id: 3, title: "申請フォーム一覧", type: "Excel", category: "総務", status: "確認中", summary: "FAQ候補を31件抽出", updated: "2026/05/21" }
+      ],
+      gaps: [
+        { id: 42, title: "社用スマホ紛失時の対応", count: 9, owner: "総務 / 情シス", priority: "高", status: "open" },
+        { id: 43, title: "名刺発注の承認ルート", count: 5, owner: "総務", priority: "中", status: "open" },
+        { id: 44, title: "海外出張の精算期限", count: 4, owner: "経理", priority: "中", status: "doing" },
+        { id: 45, title: "入社初日のPC受け取り", count: 12, owner: "情シス", priority: "高", status: "done" }
+      ],
+      chat: [
+        { role: "user", text: "有給の半休申請はいつまでに出せばいい？" },
+        { role: "ai", text: "半休申請は、原則として取得日の前営業日までに勤怠システムから申請します。承認者は所属長です。", sources: ["就業規則 p.18", "勤怠マニュアル p.7"] },
+        { role: "user", text: "社用スマホを紛失した場合は？" },
+        { role: "ai", text: "関連する社内資料が見つかりませんでした。この質問は不足ナレッジとして記録しました。", sources: ["不足ナレッジ #042"] }
+      ],
+      counters: {
+        docs: 128,
+        answered: 842,
+        rate: 84,
+        gaps: 23,
+        summaries: 96,
+        addedToday: 8
+      }
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+    function icon(name) {
+      return `<i data-lucide="${name}"></i>`;
+    }
+
+    function safeCreateIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === "function") {
+        window.lucide.createIcons();
+      }
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function syncCounters() {
+      $("#docCount").textContent = state.counters.docs;
+      $("#answeredCount").textContent = state.counters.answered;
+      $("#answerRate").textContent = state.counters.rate;
+      $("#gapCount").textContent = state.counters.gaps;
+      $("#summaryCount").textContent = state.counters.summaries;
+      $("#addedToday").textContent = `${state.counters.addedToday}件`;
+      $("#coverageMeter").style.width = `${Math.min(95, state.counters.rate)}%`;
+    }
+
+    function renderDocs() {
+      const compact = state.docs.slice(0, 3).map(docRow).join("");
+      $("#docList").innerHTML = compact;
+      $("#docListFull").innerHTML = state.docs.map(docRow).join("");
+      $("#summaryQueue").innerHTML = state.docs.map((doc) => `
+        <div class="data-row clickable" data-doc-id="${doc.id}">
+          <span class="file-icon">${icon(doc.type === "Excel" ? "file-spreadsheet" : "file-text")}</span>
+          <div><strong>${doc.title}</strong><span>${doc.summary}</span></div>
+          <span class="tag ${doc.status === "公開" ? "green" : "gold"}">${doc.status}</span>
+        </div>
+      `).join("");
+      safeCreateIcons();
+    }
+
+    function docRow(doc) {
+      return `
+        <div class="data-row clickable" data-doc-id="${doc.id}">
+          <span class="file-icon">${icon(doc.type === "Excel" ? "file-spreadsheet" : "file-text")}</span>
+          <div><strong>${doc.title}</strong><span>${doc.type} / ${doc.category} / ${doc.updated}</span></div>
+          <span class="tag ${doc.status === "公開" ? "green" : "gold"}">${doc.status}</span>
+        </div>
+      `;
+    }
+
+    function renderGaps() {
+      const filtered = state.gaps.filter(gap => gap.status === state.activeGapTab);
+      const html = filtered.length ? filtered.map(gap => `
+        <div class="data-row clickable" data-gap-id="${gap.id}">
+          <span class="file-icon">${icon("help-circle")}</span>
+          <div><strong>${gap.title}</strong><span>質問数 ${gap.count}件 / ${gap.owner}候補</span></div>
+          <span class="tag ${gap.priority === "高" ? "" : "gold"}">${gap.priority}</span>
+        </div>
+      `).join("") : `<div class="empty">この状態の不足ナレッジはありません。</div>`;
+      $("#gapList").innerHTML = html;
+      $("#gapListFull").innerHTML = html;
+      $$("[data-gap-tab]").forEach(btn => btn.classList.toggle("active", btn.dataset.gapTab === state.activeGapTab));
+      safeCreateIcons();
+    }
+
+    function renderChat() {
+      const html = state.chat.map((msg) => `
+        <div class="message ${msg.role}">
+          ${msg.text}
+          ${msg.sources ? `<div class="sources">${msg.sources.map(src => `<span class="source">${src}</span>`).join("")}</div>` : ""}
+        </div>
+      `).join("");
+      $("#chatBox").innerHTML = html;
+      $("#chatBoxFull").innerHTML = html;
+      $("#chatBox").scrollTop = $("#chatBox").scrollHeight;
+      $("#chatBoxFull").scrollTop = $("#chatBoxFull").scrollHeight;
+    }
+
+    function setView(view) {
+      state.activeView = view;
+      $$(".section-panel").forEach(panel => panel.classList.toggle("active", panel.dataset.panel === view));
+      $$(".nav button").forEach(btn => btn.classList.toggle("active", btn.dataset.view === view));
+      const labels = {
+        home: $("#departmentSelect").value,
+        chat: "社員用チャット",
+        documents: "資料管理",
+        summary: "自動要約",
+        gaps: "不足ナレッジ",
+        settings: "設定"
+      };
+      $("#pageHeading").textContent = labels[view] || labels.home;
+      if (view === "chat") $("#questionInputFull").focus();
+    }
+
+    function answerQuestion(text) {
+      const q = text.trim();
+      if (!q) return;
+      state.chat.push({ role: "user", text: q });
+      const normalized = q.toLowerCase();
+      let answer;
+      if (q.includes("経費") || q.includes("精算") || q.includes("締め")) {
+        answer = { role: "ai", text: "経費精算の締め日は毎月25日です。領収書を添付し、所属長の承認後に経理へ回付されます。", sources: ["経費精算マニュアル p.4", "申請フォーム一覧"] };
+        state.counters.answered += 1;
+      } else if (q.includes("有給") || q.includes("半休") || q.includes("勤怠")) {
+        answer = { role: "ai", text: "有給・半休は勤怠システムから申請します。半休は取得日の前営業日まで、緊急時は理由を入力して事後申請できます。", sources: ["勤怠・有給申請ルール p.7"] };
+        state.counters.answered += 1;
+      } else if (q.includes("就業規則") || q.includes("最新版")) {
+        answer = { role: "ai", text: "就業規則の最新版は2026年6月版です。全社員公開資料として登録されています。", sources: ["就業規則 2026年6月版"] };
+        state.counters.answered += 1;
+      } else if (q.includes("スマホ") || q.includes("紛失")) {
+        answer = { role: "ai", text: "社用スマホ紛失時の正式手順は資料が不足しています。不足ナレッジとして記録済みです。", sources: ["不足ナレッジ #042"] };
+        state.counters.gaps += 1;
+      } else {
+        const id = Math.max(...state.gaps.map(g => g.id)) + 1;
+        state.gaps.unshift({ id, title: q, count: 1, owner: "未設定", priority: "中", status: "open" });
+        answer = { role: "ai", text: "関連する社内資料が見つかりませんでした。この質問は不足ナレッジとして記録しました。", sources: [`不足ナレッジ #${id}`] };
+        state.counters.gaps += 1;
+      }
+      state.chat.push(answer);
+      syncCounters();
+      renderChat();
+      renderGaps();
+      showToast("質問を処理しました");
+    }
+
+    function openModal(title, bodyHtml, actionsHtml = "") {
+      $("#modalTitle").textContent = title;
+      $("#modalBody").innerHTML = bodyHtml;
+      $("#modalActions").innerHTML = actionsHtml;
+      $("#modalBackdrop").classList.add("show");
+      $("#modalBackdrop").setAttribute("aria-hidden", "false");
+      safeCreateIcons();
+    }
+
+    function closeModal() {
+      $("#modalBackdrop").classList.remove("show");
+      $("#modalBackdrop").setAttribute("aria-hidden", "true");
+    }
+
+    function openUploadModal() {
+      openModal("資料追加", `
+        <div class="field">
+          <label for="docTitleInput">資料タイトル</label>
+          <input id="docTitleInput" placeholder="例：社用スマホ紛失時の対応マニュアル" />
+        </div>
+        <div class="field">
+          <label for="docCategoryInput">カテゴリ</label>
+          <select id="docCategoryInput">
+            <option>総務</option>
+            <option>人事</option>
+            <option>経理</option>
+            <option>情報システム</option>
+            <option>営業</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="docFileName">ファイル</label>
+          <button id="chooseFileBtn" class="btn soft" type="button">${icon("paperclip")}ファイルを選択</button>
+          <input id="docFileName" readonly value="未選択" />
+        </div>
+        <div class="field">
+          <label for="docMemoInput">要約メモ</label>
+          <textarea id="docMemoInput" placeholder="資料の要点を入力。未入力でも自動要約キューに入ります。"></textarea>
+        </div>
+      `, `
+        <button class="btn" type="button" data-modal-cancel>キャンセル</button>
+        <button id="saveDocBtn" class="btn red" type="button">${icon("upload")}登録</button>
+      `);
+    }
+
+    function openSearchModal() {
+      openModal("ナレッジ検索", `
+        <div class="field">
+          <label for="modalSearchInput">検索キーワード</label>
+          <input id="modalSearchInput" class="search-input" value="経費" />
+        </div>
+        <div id="searchResults" class="result-list"></div>
+      `, `
+        <button class="btn" type="button" data-modal-cancel>閉じる</button>
+        <button id="runSearchBtn" class="btn red" type="button">${icon("search")}検索</button>
+      `);
+      setTimeout(runSearch, 0);
+    }
+
+    function runSearch() {
+      const word = ($("#modalSearchInput")?.value || "").trim();
+      const docs = state.docs.filter(doc => `${doc.title} ${doc.category} ${doc.summary}`.includes(word));
+      const gaps = state.gaps.filter(gap => `${gap.title} ${gap.owner}`.includes(word));
+      const results = [
+        ...docs.map(doc => `<div class="data-row"><span class="file-icon">${icon("file-text")}</span><div><strong>${doc.title}</strong><span>${doc.summary}</span></div><span class="tag green">資料</span></div>`),
+        ...gaps.map(gap => `<div class="data-row"><span class="file-icon">${icon("alert-circle")}</span><div><strong>${gap.title}</strong><span>質問数 ${gap.count}件</span></div><span class="tag">不足</span></div>`)
+      ];
+      $("#searchResults").innerHTML = results.length ? results.join("") : `<div class="empty">該当する資料・不足ナレッジはありません。</div>`;
+      safeCreateIcons();
+    }
+
+    function addDocumentFromModal() {
+      const title = $("#docTitleInput").value.trim() || $("#docFileName").value.replace(/\.[^/.]+$/, "") || "新規資料";
+      const category = $("#docCategoryInput").value;
+      const memo = $("#docMemoInput").value.trim() || "自動要約キューに追加済み";
+      const fileName = $("#docFileName").value;
+      const ext = fileName.includes(".") ? fileName.split(".").pop().toUpperCase() : "PDF";
+      const id = Math.max(...state.docs.map(d => d.id)) + 1;
+      state.docs.unshift({
+        id,
+        title,
+        type: ext.includes("XLS") || ext === "CSV" ? "Excel" : ext.includes("DOC") ? "Word" : ext === "TXT" ? "Text" : "PDF",
+        category,
+        status: "確認中",
+        summary: memo,
+        updated: new Date().toLocaleDateString("ja-JP")
+      });
+      state.counters.docs += 1;
+      state.counters.addedToday += 1;
+      closeModal();
+      renderDocs();
+      syncCounters();
+      showToast("資料を追加しました。自動要約キューに入りました。");
+    }
+
+    function showDocumentDetail(id) {
+      const doc = state.docs.find(d => d.id === Number(id));
+      if (!doc) return;
+      openModal(doc.title, `
+        <div class="data-row"><span class="file-icon">${icon("file-text")}</span><div><strong>${doc.type} / ${doc.category}</strong><span>更新日 ${doc.updated}</span></div><span class="tag ${doc.status === "公開" ? "green" : "gold"}">${doc.status}</span></div>
+        <div class="field"><label>要約</label><textarea readonly>${doc.summary}</textarea></div>
+      `, `
+        <button class="btn" type="button" data-modal-cancel>閉じる</button>
+        <button class="btn red" type="button" data-mark-public="${doc.id}">${icon("check")}公開にする</button>
+      `);
+    }
+
+    function showGapDetail(id) {
+      const gap = state.gaps.find(g => g.id === Number(id));
+      if (!gap) return;
+      openModal(gap.title, `
+        <div class="data-row"><span class="file-icon">${icon("alert-circle")}</span><div><strong>質問数 ${gap.count}件</strong><span>担当候補 ${gap.owner}</span></div><span class="tag ${gap.priority === "高" ? "" : "gold"}">${gap.priority}</span></div>
+        <div class="field"><label>対応メモ</label><textarea>関連資料を追加し、回答根拠を整備してください。</textarea></div>
+      `, `
+        <button class="btn" type="button" data-modal-cancel>閉じる</button>
+        <button class="btn soft" type="button" data-gap-status="${gap.id}:doing">対応中へ</button>
+        <button class="btn red" type="button" data-gap-status="${gap.id}:done">${icon("check")}完了</button>
+      `);
+    }
+
+    function generateSummary() {
+      const doc = state.docs[0];
+      $("#summaryResult").innerHTML = `
+        <div class="data-row"><span class="file-icon">${icon("sparkles")}</span><div><strong>${doc.title}</strong><span>AI要約サンプルを生成しました</span></div><span class="tag green">生成済</span></div>
+        <div class="field">
+          <label>全体要約</label>
+          <textarea readonly>${doc.title}は、申請の対象、締め日、承認者、例外時の扱いを整理した資料です。社員からの質問には、締め日・必要書類・承認ルートを優先して回答します。</textarea>
+        </div>
+      `;
+      state.counters.summaries += 1;
+      syncCounters();
+      safeCreateIcons();
+      showToast("要約を生成しました");
+    }
+
+    function updateTimestamp() {
+      const now = new Date();
+      $("#updatedAt").textContent = now.toLocaleString("ja-JP", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      state.counters.answered += Math.floor(Math.random() * 4) + 1;
+      state.counters.rate = Math.min(96, state.counters.rate + 1);
+      syncCounters();
+      showToast("最新データに更新しました");
+    }
+
+    function addGapManually() {
+      const id = Math.max(...state.gaps.map(g => g.id)) + 1;
+      state.gaps.unshift({ id, title: "追加した不足ナレッジ", count: 1, owner: "未設定", priority: "中", status: "open" });
+      state.counters.gaps += 1;
+      renderGaps();
+      syncCounters();
+      showToast("不足ナレッジを追加しました");
+    }
+
+    function bindEvents() {
+      $$(".nav button").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.view)));
+      $$("[data-open-view]").forEach(btn => btn.addEventListener("click", () => setView(btn.dataset.openView)));
+      $("#departmentSelect").addEventListener("change", (event) => {
+        if (state.activeView === "home") $("#pageHeading").textContent = event.target.value;
+        showToast(`${event.target.value} に切り替えました`);
+      });
+      $("#monthInput").addEventListener("change", () => showToast("表示期間を変更しました"));
+      $("#refreshBtn").addEventListener("click", updateTimestamp);
+      $("#searchBtn").addEventListener("click", openSearchModal);
+      $("#uploadBtn").addEventListener("click", openUploadModal);
+      $$("[data-upload-open]").forEach(btn => btn.addEventListener("click", openUploadModal));
+      $("#newQuestionBtn").addEventListener("click", () => {
+        setView("chat");
+        $("#questionInputFull").value = "";
+        $("#questionInputFull").focus();
+        showToast("新しい質問を入力できます");
+      });
+      $("#chatForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        answerQuestion($("#questionInput").value);
+        $("#questionInput").value = "";
+      });
+      $("#chatFormFull").addEventListener("submit", (event) => {
+        event.preventDefault();
+        answerQuestion($("#questionInputFull").value);
+        $("#questionInputFull").value = "";
+      });
+      $$("[data-fill-question]").forEach(btn => btn.addEventListener("click", () => {
+        $("#questionInputFull").value = btn.dataset.fillQuestion;
+        $("#questionInputFull").focus();
+      }));
+      document.addEventListener("click", (event) => {
+        const docRowEl = event.target.closest("[data-doc-id]");
+        if (docRowEl) showDocumentDetail(docRowEl.dataset.docId);
+        const gapRowEl = event.target.closest("[data-gap-id]");
+        if (gapRowEl) showGapDetail(gapRowEl.dataset.gapId);
+        const gapTab = event.target.closest("[data-gap-tab]");
+        if (gapTab) {
+          state.activeGapTab = gapTab.dataset.gapTab;
+          renderGaps();
+        }
+        if (event.target.closest("[data-modal-cancel]")) closeModal();
+        const markPublic = event.target.closest("[data-mark-public]");
+        if (markPublic) {
+          const doc = state.docs.find(d => d.id === Number(markPublic.dataset.markPublic));
+          if (doc) doc.status = "公開";
+          closeModal();
+          renderDocs();
+          showToast("資料を公開にしました");
+        }
+        const gapStatus = event.target.closest("[data-gap-status]");
+        if (gapStatus) {
+          const [id, status] = gapStatus.dataset.gapStatus.split(":");
+          const gap = state.gaps.find(g => g.id === Number(id));
+          if (gap) gap.status = status;
+          closeModal();
+          renderGaps();
+          showToast("不足ナレッジの状態を更新しました");
+        }
+        if (event.target.closest("[data-detail]")) {
+          const name = event.target.closest("[data-detail]").dataset.detail;
+          openModal("詳細", `<div class="empty">${name} の詳細画面サンプルです。実装時はここに推移グラフや一覧を表示します。</div>`, `<button class="btn red" type="button" data-modal-cancel>閉じる</button>`);
+        }
+      });
+      $("#modalClose").addEventListener("click", closeModal);
+      $("#modalBackdrop").addEventListener("click", (event) => {
+        if (event.target.id === "modalBackdrop") closeModal();
+      });
+      $("#hiddenFile").addEventListener("change", (event) => {
+        const file = event.target.files[0];
+        if (!file) return;
+        const fileNameInput = $("#docFileName");
+        if (fileNameInput) {
+          fileNameInput.value = file.name;
+          const title = $("#docTitleInput");
+          if (title && !title.value) title.value = file.name.replace(/\.[^/.]+$/, "");
+        }
+      });
+      document.addEventListener("click", (event) => {
+        if (event.target.closest("#chooseFileBtn")) $("#hiddenFile").click();
+        if (event.target.closest("#saveDocBtn")) addDocumentFromModal();
+        if (event.target.closest("#runSearchBtn")) runSearch();
+      });
+      document.addEventListener("input", (event) => {
+        if (event.target.id === "modalSearchInput") runSearch();
+      });
+      $("#generateSummaryBtn").addEventListener("click", generateSummary);
+      $("#addGapBtn").addEventListener("click", addGapManually);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModal();
+      });
+    }
+
+    function boot() {
+      renderDocs();
+      renderGaps();
+      renderChat();
+      syncCounters();
+      bindEvents();
+      safeCreateIcons();
+    }
+
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+task mode: create
+primary deck-profile: strategy-leadership
+secondary profile gates: product-platform, internal employee enablement
+required proof objects:
+- industry pain structure
+- latent demand/supply market structure
+- Tauros one-stop infrastructure map
+- transaction flywheel
+- competitor difference matrix
+- six-stage roadmap
+- 100-store network rationale
+- organization/network operating model
+source/asset requirements:
+- User-provided company facts only; no external market metrics used.
+- No official logo asset was provided, so the deck uses text identity only.
+brand authenticity constraints:
+- Do not fabricate a Tauros logo or official icon.
+- Use abstract editable shapes and text marks only.
+profile-specific QA gates:
+- Titles must be claims, not topics.
+- The deck must explain why growth is necessary, not merely list goals.
+- Every diagram must connect to employee behavior or company scaling logic.
+known missing inputs:
+- Official logo, brand colors, photos, exact market data, leadership quotes.
